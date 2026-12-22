@@ -80,6 +80,21 @@ test('summarizeDay groups pages, keeps the full total and hides short flicks fro
   assert.equal(summary.timeline[0].ms, 45 * 60000 - 2000);
 });
 
+test('a title that is just the address (page still loading) does not leak the query', () => {
+  const record = {
+    totalMs: 0,
+    details: {},
+    segments: [
+      { s: at(9, 0), e: at(9, 1), url: 'https://docs.example/d/1?secret=9', title: 'docs.example/d/1?secret=9' },
+      { s: at(9, 1), e: at(9, 2), url: 'https://docs.example/d/1?secret=9', title: 'https://docs.example/d/1?secret=9' },
+    ],
+  };
+  const summary = summarizeDay(record, SETTINGS);
+  assert.equal(summary.pages.length, 1);
+  assert.equal(summary.pages[0].title, 'https://docs.example/d/1');
+  assert.equal(JSON.stringify(summary).includes('secret'), false);
+});
+
 test('with full addresses, different queries are different pages', () => {
   const summary = summarizeDay(RECORD, { ...SETTINGS, urlDetail: 'full' });
   assert.equal(summary.pages.length, 3);

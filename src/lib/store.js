@@ -49,6 +49,9 @@ export const DAY_PREFIX = 'day:';
  * - codingInstructions: the user's own text on how to code time, put at the
  *   top of Markdown exports when includeInstructions is true.
  * - includeTimeline: put the minute-by-minute timeline in Markdown exports.
+ * - geminiUrl: the page the "Open in Gemini" button opens.
+ * - geminiInstructions: the request put above the time log for Gemini;
+ *   "{from}" and "{to}" become the first and last day of the export.
  */
 export const DEFAULT_SETTINGS = Object.freeze({
   paused: false,
@@ -63,6 +66,19 @@ export const DEFAULT_SETTINGS = Object.freeze({
   codingInstructions: '',
   includeInstructions: true,
   includeTimeline: true,
+  geminiUrl: 'https://drive.google.com/drive/ai',
+  geminiInstructions: [
+    'Make a spreadsheet (a Google Sheet) of my work time for the pay period {from} to {to}, from the browser time log below.',
+    '',
+    '1. First look in the company shared drive for the documents that explain how time has to be coded, and follow those rules. Tell me which documents you used.',
+    '2. One row per block of work, in time order, with these columns: Date, Start, Stop, Total (hours), Description, Code, Notes.',
+    '3. Description: a short plain description of the work, worked out from the page titles.',
+    '4. Code: how the row is coded under those rules. If you cannot tell, leave it empty and say why in Notes.',
+    '5. Notes: the sites the row is based on and the time spent on each.',
+    '6. Check my Google Calendar for the same dates and cross-reference it with the log. In-person work (meetings, visits, appointments) does not show up in a browser log. Add a row for each calendar event that the log does not already cover, and write "from calendar" in its Notes. Where an event and browser time overlap, make one row, not two, and mention the event in Notes.',
+    '7. After the rows, add totals per day and per code.',
+    '8. Use only time that is in the log or on the calendar. Do not add or stretch time. List anything you were unsure about under the sheet.',
+  ].join('\n'),
 });
 
 /**

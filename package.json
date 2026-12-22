@@ -1,6 +1,6 @@
 {
   "name": "browser-time-log",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Chrome extension that logs how long each page is actually in front of you and exports it by day or pay period.",
   "private": true,
   "type": "module",

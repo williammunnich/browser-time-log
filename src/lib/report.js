@@ -117,7 +117,15 @@ export function summarizeDay(record, options) {
   for (const segment of record.segments || []) {
     const ms = segment.e - segment.s;
     const url = exportUrl(segment.url, options.urlDetail);
-    const title = segment.title || url;
+    // While a page is still loading, Chrome uses its address (without the
+    // "https://") as the title. Showing that would leak the ?query part
+    // that the address setting is meant to hide, so show the trimmed
+    // address instead.
+    const addressWithoutScheme = segment.url.replace(/^[a-z][a-z0-9+.-]*:\/\//i, '');
+    const titleIsAddress = !segment.title
+      || segment.title === segment.url
+      || segment.title === addressWithoutScheme;
+    const title = titleIsAddress ? url : segment.title;
     totalMs += ms;
 
     // The key decides what counts as "the same page" in the export.

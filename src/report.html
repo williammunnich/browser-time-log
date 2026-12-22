@@ -4,7 +4,7 @@
 
   Top part: pick a date range (today, yesterday, this pay period so far,
   last pay period, or any two dates), pick a format, then download or copy
-  the export. Bottom part: all settings, saved as soon as they change.
+  the export, or hand it to Gemini's "Ask Gemini" box (see lib/gemini.js). Bottom part: all settings, saved as soon as they change.
   All behaviour is in report-page.js; the look is in style.css.
 
   Project: Browser Time Log (Chrome extension)
@@ -46,6 +46,7 @@
     <div class="row">
       <button id="download" class="primary">Download file</button>
       <button id="copy">Copy to clipboard</button>
+      <button id="gemini">Open in Gemini</button>
       <span class="muted" id="range-total"></span>
     </div>
     <p class="notice" id="notice"></p>
@@ -81,6 +82,18 @@
     <textarea id="codingInstructions" rows="8" placeholder="Example: Group the time into my activity codes. List each code with its total hours per day, rounded to the nearest quarter hour, then list anything you could not place."></textarea>
     <p></p>
     <label><input type="checkbox" id="includeInstructions"> Put these instructions at the top of Markdown exports</label>
+  </section>
+
+  <section>
+    <h2>Open in Gemini</h2>
+    <p class="muted">The <strong>Open in Gemini</strong> button above opens the page below in a new tab and puts the request, followed by the Markdown time log for the chosen dates, into its "Ask Gemini" box. It does not send it: read it, then press send yourself. The same text is also copied to the clipboard, in case the box stays empty. The first time, Chrome asks for permission to change that one site.</p>
+    <div class="grid">
+      <label for="geminiUrl">Page to open</label>
+      <input type="url" id="geminiUrl">
+    </div>
+    <p></p>
+    <label for="geminiInstructions">Request to Gemini. <code>{from}</code> and <code>{to}</code> become the first and last day.</label>
+    <textarea id="geminiInstructions" rows="11"></textarea>
   </section>
 
   <section>

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Browser Time Log",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Logs how long each page is actually in front of you (browser focused, not idle) and exports it by day or pay period.",
   "minimum_chrome_version": "120",
   "permissions": ["tabs", "storage", "unlimitedStorage", "idle", "alarms", "scripting"],

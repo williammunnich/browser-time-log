@@ -69,6 +69,35 @@ On the **Export and settings** page:
    - **JSON**: the same data for programs.
 3. **Download file** or **Copy to clipboard**, then give it to the assistant.
 
+### Open in Gemini
+
+The **Open in Gemini** button does the hand-over for you:
+
+1. It builds one text: your request to Gemini, then the Markdown time log
+   (with timeline) for the dates chosen on the page.
+2. It copies that text to the clipboard, as a fallback.
+3. It opens `https://drive.google.com/drive/ai` in a new tab, finds the
+   element labelled `Ask Gemini` and puts the text in it.
+4. It stops there. **It never sends the prompt**: read it, then press send
+   yourself.
+
+The first time, Chrome asks for permission to "read and change" that one
+site; without it the page is only opened and you paste the text yourself.
+The page must already be signed in.
+
+The request is a setting (**Open in Gemini** section) and you can rewrite
+it. By default it asks Gemini to: look in the company shared drive for the
+rules on how time is coded; make a spreadsheet for the period with the
+columns Date, Start, Stop, Total (hours), Description, Code, Notes (sites
+and time spent); cross-check Google Calendar for in-person work that a
+browser log cannot show; add totals; and not invent time. `{from}` and
+`{to}` in the request become the first and last day. The page address is a
+setting too.
+
+If the box stays empty (the page changed, or it is not signed in), click
+the box and paste. A whole pay period is a long text; if Gemini refuses it,
+use **Download file** and attach the file instead.
+
 ### Before you share an export
 
 Page titles and addresses can contain names and other private information
@@ -117,7 +146,7 @@ Chrome can add up to 5 seconds.
 | `idle` | know when you stopped using the computer or locked it |
 | `alarms` | a 30-second timer that keeps counting going |
 | `storage`, `unlimitedStorage` | keep the log on this computer |
-| `scripting` + optional "all sites" | only for **Brief page details**, and only after you switch that on |
+| `scripting` + optional site access | asked only when needed: one site (`drive.google.com`) for **Open in Gemini**; all sites for **Brief page details**, only after you switch that on |
 
 ## How the code fits together
 
@@ -130,6 +159,8 @@ src/
   lib/store.js           storage layout and default settings
   lib/payperiod.js       dates and pay period arithmetic
   lib/report.js          summaries and the Markdown / CSV / JSON text
+  lib/gemini.js          "Open in Gemini": builds the prompt, opens the page,
+                         fills the Ask Gemini box (never sends)
   popup.html, popup.js   the toolbar popup
   report.html, report-page.js   the Export and settings page
   style.css              look of both pages
@@ -165,14 +196,17 @@ dependencies and no build step: Chrome runs the files as they are.
 npm test                                  # unit tests, under a second
 
 npm install --no-save puppeteer-core      # once, for the real-browser check
-node tools/browser-check.mjs              # headless: counting, export, popup
+node tools/browser-check.mjs              # headless: counting, export, popup,
+                                          # filling an "Ask Gemini" box
 node tools/browser-check.mjs --focus      # macOS: also opens a Chrome window and
                                           # switches to Finder to check that
                                           # background time is not counted
 ```
 
 The browser check starts the installed Chrome with a temporary profile; it
-does not touch your own Chrome profile.
+does not touch your own Chrome profile. Leave the computer alone while
+`--focus` runs (about 20 seconds): clicking in another window during it
+makes that check fail.
 
 After changing code, press the reload arrow on the extension's card in
 `chrome://extensions`. Errors of the background script show under
@@ -192,5 +226,11 @@ it in `package.json` too.
   in `src/background.js`.
 - A stretch that crosses midnight is credited to the day it started on (at
   most 2 minutes).
+- **Open in Gemini** was checked against stand-in pages with an element
+  labelled "Ask Gemini" (a text area, a rich text box, and a button that
+  opens a box), not against the real Google page, and the permission
+  question was not part of the check. If Google renames the label, the box
+  will not be found and the clipboard fallback applies; the label is
+  `ASK_BOX_LABEL` in `src/lib/gemini.js`.
 - The **Brief page details** option was not run in the real-browser check,
   because granting its permission needs a person to click Chrome's prompt.

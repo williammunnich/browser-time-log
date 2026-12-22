@@ -1,6 +1,7 @@
 /**
  * browser-check.mjs - loads the extension into a real Chrome and checks that
- * it counts time, exports it, and stops counting when Chrome is not in front.
+ * it counts time, exports it, fills an "Ask Gemini" box without sending,
+ * and stops counting when Chrome is not in front.
  *
  * The unit tests (npm test) use a fake Chrome. This script is the check
  * against the real one. It starts the Chrome installed on this computer
@@ -29,6 +30,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import puppeteer from 'puppeteer-core';
+
+import { fillAskBox } from '../src/lib/gemini.js';
 
 /** Folder of the extension: the parent of this tools/ folder. */
 const EXTENSION_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -149,14 +152,65 @@ async function checkBackgroundNotCounted(port) {
   }
 }
 
+/**
+ * Three stand-ins for a page with an "Ask Gemini" box, one per shape the
+ * real box could have. Each counts form submits and Enter key presses in
+ * window.sent, which must stay 0: the extension must never send.
+ */
+const ASK_PAGES = {
+  // A plain text area.
+  textarea: '<form><textarea aria-label="Ask Gemini"></textarea><button>Send</button></form>',
+  // A rich text box inside a labelled wrapper, added one second after load.
+  rich: '<form id="f"></form><script>setTimeout(() => { document.getElementById("f").innerHTML = \'<div aria-label="Ask Gemini"><div contenteditable="true"></div></div>\'; }, 1000);</script>',
+  // A labelled button that opens an unlabelled box and puts the cursor in it.
+  opener: '<form><button type="button" aria-label="Ask Gemini" onclick="if (!window.box) { window.box = document.createElement(\'textarea\'); this.after(window.box); window.box.focus(); }">Ask</button></form>',
+};
+
+/** Script added to every stand-in page to count anything that would send the text. */
+const SEND_COUNTER = '<script>window.sent = 0; addEventListener("submit", (e) => { e.preventDefault(); window.sent += 1; }, true); addEventListener("keydown", (e) => { if (e.key === "Enter") window.sent += 1; }, true);</script>';
+
+/**
+ * Check, in a real Chrome page, that fillAskBox fills each shape of box,
+ * keeps line breaks, sends nothing, and reports a page without a box.
+ * @param {number} port - port of the local test web server
+ * @returns {Promise<void>}
+ * @throws {AssertionError} when a check fails
+ */
+async function checkAskBoxFilling(port) {
+  const browser = await puppeteer.launch({ headless: true, executablePath: CHROME_PATH });
+  const text = 'Make a sheet for 2026-12-07 to 2026-12-20.\n\n| Start | End |\n| 09:00 | 09:45 |';
+  try {
+    for (const name of Object.keys(ASK_PAGES)) {
+      const page = await browser.newPage();
+      await page.goto(`http://localhost:${port}/ask/${name}`);
+      assert.equal(await page.evaluate(fillAskBox, text, 'Ask Gemini', 5000), 'filled', `${name}: reports filled`);
+      const shown = await page.evaluate(() => {
+        const box = document.querySelector('textarea, [contenteditable]');
+        return (box.value ?? box.innerText).replace(/\n+/g, '\n');
+      });
+      assert.equal(shown.trim(), text.replace(/\n+/g, '\n'), `${name}: the box holds the text`);
+      assert.equal(await page.evaluate(() => window.sent), 0, `${name}: nothing was sent`);
+    }
+    const empty = await browser.newPage();
+    await empty.goto(`http://localhost:${port}/`);
+    assert.equal(await empty.evaluate(fillAskBox, text, 'Ask Gemini', 1000), 'not-found', 'a page without the box is reported');
+    console.log('ok  Ask Gemini box is filled and nothing is sent');
+  } finally {
+    await browser.close();
+  }
+}
+
 const server = http.createServer((request, response) => {
   response.setHeader('content-type', 'text/html');
-  response.end('<title>Quarterly plan | Test Docs</title><h1>Plan</h1>');
+  const askPage = ASK_PAGES[request.url.replace('/ask/', '')];
+  if (askPage) response.end(`<title>Ask page</title>${SEND_COUNTER}${askPage}`);
+  else response.end('<title>Quarterly plan | Test Docs</title><h1>Plan</h1>');
 }).listen(0);
 
 try {
   const { port } = server.address();
   await checkCountingAndExport(port);
+  await checkAskBoxFilling(port);
   if (process.argv.includes('--focus')) await checkBackgroundNotCounted(port);
   console.log('All browser checks passed.');
 } catch (error) {
