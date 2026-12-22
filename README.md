@@ -188,7 +188,7 @@ it in `package.json` too.
 
 - Time in other browsers or other apps is not seen.
 - Chrome does not always report that another app came to the front (seen on
-  macOS, Chrome 160), which is why the 5-second check exists; see `poll()`
+  macOS, Chrome 159), which is why the 5-second check exists; see `poll()`
   in `src/background.js`.
 - A stretch that crosses midnight is credited to the day it started on (at
   most 2 minutes).

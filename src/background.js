@@ -74,7 +74,7 @@ async function safeTick() {
  * so, tick.
  *
  * Why this exists: Chrome does not always send windows.onFocusChanged when
- * the user switches to another app (seen on macOS, Chrome 160, 2026-12-22:
+ * the user switches to another app (seen on macOS, Chrome 159, 2026-12-22:
  * no event at all in either direction). Without this check, time kept
  * being credited to the page until the next 30-second heartbeat.
  *
