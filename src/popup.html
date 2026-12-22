@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<!--
+  popup.html - the small window that opens when the toolbar icon is clicked.
+
+  Shows today's active time, whether time is being counted right now (and if
+  not, why), today's top pages, a Pause button and a button to the export
+  page. All behaviour is in popup.js; the look is in style.css.
+
+  Project: Browser Time Log (Chrome extension)
+  @author Claude (Anthropic), written for and prompted by William Munnich
+  @date Last edited 2026-12-22
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Browser Time Log</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="popup">
+  <div class="muted small">Active time today</div>
+  <div class="total" id="total">0s</div>
+
+  <div class="status">
+    <span class="dot" id="dot"></span>
+    <span class="status-text" id="status">Loading</span>
+  </div>
+
+  <ul class="top-pages" id="top-pages"></ul>
+
+  <div class="row spread">
+    <button id="pause">Pause</button>
+    <button id="open-report" class="primary">Export and settings</button>
+  </div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

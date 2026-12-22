@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<!--
+  report.html - the full-page "Export and settings" screen.
+
+  Top part: pick a date range (today, yesterday, this pay period so far,
+  last pay period, or any two dates), pick a format, then download or copy
+  the export. Bottom part: all settings, saved as soon as they change.
+  All behaviour is in report-page.js; the look is in style.css.
+
+  Project: Browser Time Log (Chrome extension)
+  @author Claude (Anthropic), written for and prompted by William Munnich
+  @date Last edited 2026-12-22
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Browser Time Log: export and settings</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="page">
+<div class="wrap">
+  <h1>Browser Time Log</h1>
+  <p class="muted">Everything stays in this browser until you export it. Nothing is sent anywhere.</p>
+
+  <section>
+    <h2>Export</h2>
+    <div class="row" id="presets">
+      <button data-preset="today">Today</button>
+      <button data-preset="yesterday">Yesterday</button>
+      <button data-preset="this-period">This pay period so far</button>
+      <button data-preset="last-period">Last pay period</button>
+    </div>
+    <p></p>
+    <div class="row">
+      <label>From <input type="date" id="from"></label>
+      <label>To <input type="date" id="to"></label>
+      <label>Format
+        <select id="format">
+          <option value="md">Markdown (best for an AI assistant)</option>
+          <option value="csv">CSV (spreadsheet)</option>
+          <option value="json">JSON (data)</option>
+        </select>
+      </label>
+    </div>
+    <p></p>
+    <div class="row">
+      <button id="download" class="primary">Download file</button>
+      <button id="copy">Copy to clipboard</button>
+      <span class="muted" id="range-total"></span>
+    </div>
+    <p class="notice" id="notice"></p>
+    <textarea id="preview" readonly spellcheck="false" aria-label="Export preview"></textarea>
+  </section>
+
+  <section>
+    <h2>Pay period</h2>
+    <div class="grid">
+      <label for="payType">Schedule</label>
+      <select id="payType">
+        <option value="weekly">Every week</option>
+        <option value="biweekly">Every two weeks</option>
+        <option value="semimonthly">Twice a month (1st to 15th, 16th to end)</option>
+        <option value="monthly">Once a month</option>
+      </select>
+
+      <label for="payAnchor" data-for-pay="weekly biweekly">First day of any pay period</label>
+      <input type="date" id="payAnchor" data-for-pay="weekly biweekly">
+      <div class="help muted small" data-for-pay="weekly biweekly">Any one period's first day, past or future. All other periods are counted from it.</div>
+
+      <label for="payMonthStartDay" data-for-pay="monthly">Period starts on day of month</label>
+      <input type="number" id="payMonthStartDay" min="1" max="28" data-for-pay="monthly">
+
+      <span>Current pay period</span>
+      <strong id="period-now"></strong>
+    </div>
+  </section>
+
+  <section>
+    <h2>Coding instructions</h2>
+    <p class="muted">Your own notes on how time should be coded. They are put at the top of Markdown exports so the assistant you give the file to knows what to do. Stored only in this browser.</p>
+    <textarea id="codingInstructions" rows="8" placeholder="Example: Group the time into my activity codes. List each code with its total hours per day, rounded to the nearest quarter hour, then list anything you could not place."></textarea>
+    <p></p>
+    <label><input type="checkbox" id="includeInstructions"> Put these instructions at the top of Markdown exports</label>
+  </section>
+
+  <section>
+    <h2>What is counted and exported</h2>
+    <div class="grid">
+      <label for="idleSeconds">Stop counting after no mouse or keyboard for (seconds)</label>
+      <input type="number" id="idleSeconds" min="15" max="3600">
+      <div class="help muted small">A tab that is playing sound (a call, a video) keeps counting while you are idle.</div>
+
+      <label for="minSeconds">Leave out timeline rows shorter than (seconds)</label>
+      <input type="number" id="minSeconds" min="0" max="600">
+      <div class="help muted small">Short rows still count toward the totals and the page table.</div>
+
+      <label for="urlDetail">Address detail in exports</label>
+      <select id="urlDetail">
+        <option value="path">Site and path (no ?query or #fragment)</option>
+        <option value="site">Site only</option>
+        <option value="full">Full address</option>
+      </select>
+      <div class="help muted small">The part after ? or # often holds record ids or search words. Leave it out unless you need it.</div>
+
+      <label for="includeTimeline">Timeline in Markdown exports</label>
+      <label><input type="checkbox" id="includeTimeline"> Include the timeline of each day</label>
+
+      <label for="captureDetails">Brief page details</label>
+      <label><input type="checkbox" id="captureDetails"> Also save each page's short description</label>
+      <div class="help muted small">Reads the page's own description tag, or its first heading (200 characters at most). Chrome will ask for permission to read all sites; without it only titles and addresses are saved.</div>
+
+      <label for="retentionDays">Keep history for (days, 0 = forever)</label>
+      <input type="number" id="retentionDays" min="0" max="3650">
+
+      <label for="paused">Tracking</label>
+      <label><input type="checkbox" id="paused"> Paused (count nothing)</label>
+    </div>
+  </section>
+
+  <section>
+    <h2>Stored data</h2>
+    <p id="stored-summary" class="muted"></p>
+    <button id="delete-all" class="danger">Delete all recorded time</button>
+  </section>
+</div>
+<script type="module" src="report-page.js"></script>
+</body>
+</html>

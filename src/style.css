@@ -1,0 +1,114 @@
+/**
+ * style.css - shared look of the popup and the export page.
+ *
+ * Plain CSS, no framework. Colours come from the variables at the top and
+ * switch automatically when the computer is in dark mode.
+ *
+ * Project: Browser Time Log (Chrome extension)
+ * @author Claude (Anthropic), written for and prompted by William Munnich
+ * @date Last edited 2026-12-22
+ */
+
+:root {
+  --bg: #ffffff;
+  --panel: #f5f6f8;
+  --text: #1c2128;
+  --muted: #5b6470;
+  --line: #d5d9df;
+  --accent: #1a7f37;
+  --danger: #b42318;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #16191d;
+    --panel: #20252b;
+    --text: #e6e9ed;
+    --muted: #9aa4b0;
+    --line: #39414a;
+    --accent: #4ac26b;
+    --danger: #f97066;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+h1 { font-size: 20px; margin: 0 0 4px; }
+h2 { font-size: 16px; margin: 0 0 12px; }
+p { margin: 0 0 10px; }
+.muted { color: var(--muted); }
+.small { font-size: 12px; }
+
+button, select, input, textarea {
+  font: inherit;
+  color: inherit;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 6px 10px;
+}
+
+button { cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); border-color: var(--accent); color: #ffffff; font-weight: 600; }
+button.danger { color: var(--danger); }
+button.selected { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+
+textarea { width: 100%; resize: vertical; }
+
+/* ---- Popup ---- */
+
+body.popup { width: 340px; padding: 14px; }
+
+.total { font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.status { display: flex; align-items: center; gap: 8px; margin: 6px 0 12px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); flex: none; }
+.dot.on { background: var(--accent); }
+.status-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.top-pages { list-style: none; margin: 0 0 12px; padding: 0; }
+.top-pages li { display: flex; gap: 10px; padding: 5px 0; border-top: 1px solid var(--line); }
+.top-pages .time { flex: none; width: 62px; font-variant-numeric: tabular-nums; color: var(--muted); }
+.top-pages .title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.row.spread { justify-content: space-between; }
+
+/* ---- Export page ---- */
+
+body.page { padding: 24px; }
+.wrap { max-width: 980px; margin: 0 auto; }
+
+section {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 18px;
+  margin: 18px 0;
+}
+
+.grid { display: grid; grid-template-columns: 220px 1fr; gap: 10px 16px; align-items: center; }
+.grid .help { grid-column: 2; margin-top: -6px; }
+
+@media (max-width: 640px) {
+  .grid { grid-template-columns: 1fr; }
+  .grid .help { grid-column: 1; }
+}
+
+#preview {
+  height: 420px;
+  font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre;
+}
+
+.notice { color: var(--accent); min-height: 1.45em; }
+[hidden] { display: none !important; }
